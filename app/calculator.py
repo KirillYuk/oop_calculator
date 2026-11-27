@@ -27,3 +27,11 @@ class Calculator:
             return self.divide(first_number, second_number)
 
         raise ValueError('Unknown operation')
+
+    def change_sign(self, number):
+        return -number
+    
+    def reciprocal(self, number):
+        if number == 0:
+            raise ValueError('Cannot calculate reciprocal of zero')
+        return 1/number
