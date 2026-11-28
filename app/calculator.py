@@ -1,4 +1,26 @@
 class Calculator:
+    def __init__(self):
+        self.current_input = ''
+
+    def input_digit(self, digit):
+        self.current_input += str(digit)
+
+    def delete_last_symbol(self):
+        self.current_input = self.current_input[:-1]
+
+    def clear(self):
+        self.current_input = ''
+
+    def get_display_value(self):
+        return self.current_input
+
+    def input_decimal_point(self):
+        if '.' not in self.current_input:
+            if self.current_input == '':
+                self.current_input = '0'
+
+            self.current_input += '.'
+
     def add(self, first_number, second_number):
         return first_number + second_number
 
@@ -30,8 +52,8 @@ class Calculator:
 
     def change_sign(self, number):
         return -number
-    
+
     def reciprocal(self, number):
         if number == 0:
             raise ValueError('Cannot calculate reciprocal of zero')
-        return 1/number
+        return 1 / number
