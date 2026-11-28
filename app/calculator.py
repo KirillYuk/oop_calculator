@@ -87,3 +87,20 @@ class Calculator:
         if number == 0:
             raise ValueError('Cannot calculate reciprocal of zero')
         return 1 / number
+
+    def change_sign_current(self):
+        if self.current_input == '':
+            raise ValueError('Enter a number first')
+
+        if self.current_input.startswith('-'):
+            self.current_input = self.current_input[1:]
+        else:
+            self.current_input = '-' + self.current_input
+
+    def reciprocal_current(self):
+        if self.current_input == '':
+            raise ValueError('Enter a number first')
+
+        number = float(self.current_input)
+        result = self.reciprocal(number)
+        self.current_input = str(result)

@@ -7,7 +7,7 @@ def main():
     print('Calculator')
     print('Commands:')
     print('digits: 0-9')
-    print('operations: +, -, *, /')
+    print('operations: +, -, *, /, +/-, 1/x')
     print('other commands: ., =, C, back, q=exit')
 
     while True:
@@ -21,6 +21,10 @@ def main():
                 calculator.input_digit(command)
             elif command == '.':
                 calculator.input_decimal_point()
+            elif command == '+/-':
+                calculator.change_sign_current()
+            elif command == '1/x':
+                calculator.reciprocal_current()
             elif command in ('+', '-', '*', '/'):
                 calculator.set_operation(command)
             elif command == '=':
