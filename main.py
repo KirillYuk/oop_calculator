@@ -5,31 +5,36 @@ def main():
     calculator = Calculator()
 
     print('Calculator')
-    print('q: exit')
+    print('Commands:')
+    print('digits: 0-9')
+    print('operations: +, -, *, /')
+    print('other commands: ., =, C, back, q=exit')
 
     while True:
-        first_input = input('first num: ')
+        command = input('>> ').strip().lower()
 
-        if first_input.lower() == 'q':
+        if command == 'q':
             break
 
         try:
-            first_number = float(first_input)
-            operation = input('operation (+, -, *, /, +/-, 1/x): ').strip().lower()
-
-            if operation == '+/-':
-                result = calculator.change_sign(first_number)
-            elif operation == '1/x':
-                result = calculator.reciprocal(first_number)
-            elif operation in ('+', '-', '*', '/'):
-                second_input = input('second num: ')
-                second_number = float(second_input)
-
-                result = calculator.calculate(first_number, second_number, operation)
+            if command.isdigit():
+                calculator.input_digit(command)
+            elif command == '.':
+                calculator.input_decimal_point()
+            elif command in ('+', '-', '*', '/'):
+                calculator.set_operation(command)
+            elif command == '=':
+                result = calculator.calculate_current()
+                print(f'result: {result}')
+            elif command == 'c':
+                calculator.clear()
+            elif command in ('back', 'backspace'):
+                calculator.delete_last_symbol()
             else:
-                raise ValueError('Unknown operation')
+                print('Unknown command')
+                continue
 
-            print(f'result: {result}')
+            print(f'display: {calculator.get_display_value()}')
 
         except ValueError as error:
             print(f'Error: {error}')

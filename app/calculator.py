@@ -1,6 +1,8 @@
 class Calculator:
     def __init__(self):
         self.current_input = ''
+        self.previous_value = None
+        self.current_operation = None
 
     def input_digit(self, digit):
         self.current_input += str(digit)
@@ -10,6 +12,8 @@ class Calculator:
 
     def clear(self):
         self.current_input = ''
+        self.previous_value = None
+        self.current_operation = None
 
     def get_display_value(self):
         return self.current_input
@@ -18,7 +22,6 @@ class Calculator:
         if '.' not in self.current_input:
             if self.current_input == '':
                 self.current_input = '0'
-
             self.current_input += '.'
 
     def add(self, first_number, second_number):
@@ -49,6 +52,33 @@ class Calculator:
             return self.divide(first_number, second_number)
 
         raise ValueError('Unknown operation')
+
+    def set_operation(self, operation):
+        if self.current_input == '':
+            raise ValueError('Enter a number first')
+
+        self.previous_value = float(self.current_input)
+        self.current_operation = operation
+        self.current_input = ''
+
+    def calculate_current(self):
+        if self.previous_value is None:
+            raise ValueError('No operation has been selected')
+
+        if self.current_input == '':
+            raise ValueError('Enter the second number')
+
+        second_number = float(self.current_input)
+
+        result = self.calculate(
+            self.previous_value, second_number, self.current_operation
+        )
+
+        self.current_input = str(result)
+        self.previous_value = None
+        self.current_operation = None
+
+        return result
 
     def change_sign(self, number):
         return -number
