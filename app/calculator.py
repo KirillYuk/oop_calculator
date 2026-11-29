@@ -61,6 +61,17 @@ class Calculator:
     def get_number_system(self):
         return self.current_base
 
+    def _to_decimal(self, value):
+        if self.current_base == NumberSystemConverter.DECIMAL:
+            return float(value)
+        return self.number_system_converter.to_decimal(value, self.current_base)
+    def _from_decimal(self, value):
+        if self.current_base == NumberSystemConverter.DECIMAL:
+            return str(value)
+        if not float(value).is_integer():
+            raise ValueError('Fractional results are not supported in this mode')
+        return self.number_system_converter.from_decimal(int(value), self.current_base)
+
     def add(self, first_number, second_number):
         return first_number + second_number
 
@@ -94,7 +105,7 @@ class Calculator:
         if self.current_input == '':
             raise ValueError('Enter a number first')
 
-        self.previous_value = float(self.current_input)
+        self.previous_value = self._to_decimal(self.current_input)
         self.current_operation = operation
         self.current_input = ''
 
@@ -105,17 +116,17 @@ class Calculator:
         if self.current_input == '':
             raise ValueError('Enter the second number')
 
-        second_number = float(self.current_input)
+        second_number = self._to_decimal(self.current_input)
 
         result = self.calculate(
             self.previous_value, second_number, self.current_operation
         )
 
-        self.current_input = str(result)
+        self.current_input = self._from_decimal(result)
         self.previous_value = None
         self.current_operation = None
 
-        return result
+        return self.current_input
 
     def change_sign(self, number):
         return -number
