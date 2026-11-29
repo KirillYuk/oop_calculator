@@ -11,7 +11,19 @@ class Calculator:
         self.current_base = NumberSystemConverter.DECIMAL
 
     def input_digit(self, digit):
-        self.current_input += str(digit)
+        digit = str(digit).upper()
+        candidate = self.current_input + digit
+
+        if self.current_base == NumberSystemConverter.DECIMAL:
+            try:
+                float(candidate)
+            except ValueError:
+                raise ValueError('Invalid decimal digit')
+        else:
+            if not self.number_system_converter.is_valid(candidate, self.current_base):
+                raise ValueError('Invalid digit for current number system')
+
+        self.current_input = candidate
 
     def delete_last_symbol(self):
         self.current_input = self.current_input[:-1]
@@ -25,6 +37,9 @@ class Calculator:
         return self.current_input
 
     def input_decimal_point(self):
+        if self.current_base != NumberSystemConverter.DECIMAL:
+            raise ValueError('Decimal point is available only for decimal mode')
+        
         if '.' not in self.current_input:
             if self.current_input == '':
                 self.current_input = '0'
