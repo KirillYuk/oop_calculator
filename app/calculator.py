@@ -1,8 +1,14 @@
+from app.number_system import NumberSystemConverter
+
+
 class Calculator:
     def __init__(self):
         self.current_input = ''
         self.previous_value = None
         self.current_operation = None
+
+        self.number_system_converter = NumberSystemConverter()
+        self.current_base = NumberSystemConverter.DECIMAL
 
     def input_digit(self, digit):
         self.current_input += str(digit)
@@ -23,6 +29,22 @@ class Calculator:
             if self.current_input == '':
                 self.current_input = '0'
             self.current_input += '.'
+
+    def set_number_system(self, base):
+        supported_bases = (
+            NumberSystemConverter.DECIMAL,
+            NumberSystemConverter.BINARY,
+            NumberSystemConverter.HEXADECIMAL,
+        )
+
+        if base not in supported_bases:
+            raise ValueError('Unknown number system')
+
+        self.current_base = base
+        self.clear()
+
+    def get_number_system(self):
+        return self.current_base
 
     def add(self, first_number, second_number):
         return first_number + second_number
