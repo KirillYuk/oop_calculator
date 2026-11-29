@@ -1,4 +1,5 @@
 from app.number_system import NumberSystemConverter
+from app.operations import ArithmeticOperations
 
 
 class Calculator:
@@ -8,6 +9,7 @@ class Calculator:
         self.current_operation = None
 
         self.number_system_converter = NumberSystemConverter()
+        self.arithmetic_operations = ArithmeticOperations()
         self.current_base = NumberSystemConverter.DECIMAL
 
     def input_digit(self, digit):
@@ -25,6 +27,15 @@ class Calculator:
 
         self.current_input = candidate
 
+    def input_decimal_point(self):
+        if self.current_base != NumberSystemConverter.DECIMAL:
+            raise ValueError('Decimal point is available only for decimal mode')
+
+        if '.' not in self.current_input:
+            if self.current_input == '':
+                self.current_input = '0'
+            self.current_input += '.'
+
     def delete_last_symbol(self):
         self.current_input = self.current_input[:-1]
 
@@ -35,15 +46,6 @@ class Calculator:
 
     def get_display_value(self):
         return self.current_input
-
-    def input_decimal_point(self):
-        if self.current_base != NumberSystemConverter.DECIMAL:
-            raise ValueError('Decimal point is available only for decimal mode')
-        
-        if '.' not in self.current_input:
-            if self.current_input == '':
-                self.current_input = '0'
-            self.current_input += '.'
 
     def set_number_system(self, base):
         supported_bases = (
@@ -65,41 +67,13 @@ class Calculator:
         if self.current_base == NumberSystemConverter.DECIMAL:
             return float(value)
         return self.number_system_converter.to_decimal(value, self.current_base)
+
     def _from_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
             return str(value)
         if not float(value).is_integer():
             raise ValueError('Fractional results are not supported in this mode')
         return self.number_system_converter.from_decimal(int(value), self.current_base)
-
-    def add(self, first_number, second_number):
-        return first_number + second_number
-
-    def subtract(self, first_number, second_number):
-        return first_number - second_number
-
-    def multiply(self, first_number, second_number):
-        return first_number * second_number
-
-    def divide(self, first_number, second_number):
-        if second_number == 0:
-            raise ValueError('You cannot divide by zero. Undefined')
-        return first_number / second_number
-
-    def calculate(self, first_number, second_number, operation):
-        if operation == '+':
-            return self.add(first_number, second_number)
-
-        if operation == '-':
-            return self.subtract(first_number, second_number)
-
-        if operation == '*':
-            return self.multiply(first_number, second_number)
-
-        if operation == '/':
-            return self.divide(first_number, second_number)
-
-        raise ValueError('Unknown operation')
 
     def set_operation(self, operation):
         if self.current_input == '':
@@ -128,13 +102,38 @@ class Calculator:
 
         return self.current_input
 
+    def calculate(self, first_number, second_number, operation):
+        if operation == '+':
+            return self.add(first_number, second_number)
+
+        if operation == '-':
+            return self.subtract(first_number, second_number)
+
+        if operation == '*':
+            return self.multiply(first_number, second_number)
+
+        if operation == '/':
+            return self.divide(first_number, second_number)
+
+        raise ValueError('Unknown operation')
+
+    def add(self, first_number, second_number):
+        return self.arithmetic_operations.add(first_number, second_number)
+
+    def subtract(self, first_number, second_number):
+        return self.arithmetic_operations.subtract(first_number, second_number)
+
+    def multiply(self, first_number, second_number):
+        return self.arithmetic_operations.multiply(first_number, second_number)
+
+    def divide(self, first_number, second_number):
+        return self.arithmetic_operations.divide(first_number, second_number)
+
     def change_sign(self, number):
-        return -number
+        return self.arithmetic_operations.change_sign(number)
 
     def reciprocal(self, number):
-        if number == 0:
-            raise ValueError('Cannot calculate reciprocal of zero')
-        return 1 / number
+        return self.arithmetic_operations.reciprocal(number)
 
     def change_sign_current(self):
         if self.current_input == '':
@@ -149,6 +148,6 @@ class Calculator:
         if self.current_input == '':
             raise ValueError('Enter a number first')
 
-        number = float(self.current_input)
+        number = self._to_decimal(self.current_input)
         result = self.reciprocal(number)
-        self.current_input = str(result)
+        self.current_input = self._from_decimal(result)
