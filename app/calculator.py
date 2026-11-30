@@ -7,12 +7,19 @@ class Calculator:
         self.current_input = ''
         self.previous_value = None
         self.current_operation = None
+        self.just_calculated = False
 
         self.number_system_converter = NumberSystemConverter()
         self.arithmetic_operations = ArithmeticOperations()
         self.current_base = NumberSystemConverter.DECIMAL
 
     def input_digit(self, digit):
+        if self.just_calculated:
+            self.current_input = ''
+            self.previous_value = None
+            self.current_operation = None
+            self.just_calculated = False
+        
         digit = str(digit).upper()
         candidate = self.current_input + digit
 
@@ -43,6 +50,7 @@ class Calculator:
         self.current_input = ''
         self.previous_value = None
         self.current_operation = None
+        self.just_calculated = False
 
     def get_display_value(self):
         return self.current_input
@@ -100,6 +108,7 @@ class Calculator:
         self.current_input = self._from_decimal(result)
         self.previous_value = None
         self.current_operation = None
+        self.just_calculated = True
 
         return self.current_input
 
