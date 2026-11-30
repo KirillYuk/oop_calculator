@@ -14,6 +14,8 @@ class CalculatorWindow:
         self.expression_value = tk.StringVar()
         self.display_value = tk.StringVar()
 
+        self.result_show = False
+
         self.create_display()
         self.create_buttons()
 
@@ -40,6 +42,16 @@ class CalculatorWindow:
         )
 
         display.grid(row=1, column=0, columnspan=4, padx=10, pady=10)
+
+    def start_new_input_if_needed(self):
+        if self.result_show:
+            expression = self.expression_value.get()
+            result = self.display_value.get()
+
+            self.expression_value.set(f'{expression} = {result}')
+
+            self.calculator.clear()
+            self.result_show = False
 
     def create_buttons(self):
         buttons = [
@@ -83,21 +95,28 @@ class CalculatorWindow:
 
     def handle_digit(self, digit):
         try:
+            self.start_new_input_if_needed()
+
             self.calculator.input_digit(digit)
             self.update_display()
+
         except ValueError as error:
             self.show_error(error)
 
     def handle_decimal_point(self):
         try:
+            self.start_new_input_if_needed()
+
             self.calculator.input_decimal_point()
             self.update_display()
+
         except ValueError as error:
             self.show_error(error)
 
     def handle_clear(self):
         self.calculator.clear()
         self.expression_value.set('')
+        self.result_show = False
         self.update_display()
 
     def handle_backspace(self):
@@ -114,10 +133,13 @@ class CalculatorWindow:
                 self.expression_value.set(f'{expression} {second_value}')
 
                 self.display_value.set(result)
+                self.result_show = True
             else:
                 first_value = self.calculator.get_display_value()
                 self.calculator.set_operation(operation)
+
                 self.expression_value.set(f'{first_value} {operation}')
+                self.result_show = False
 
                 self.update_display()
 
