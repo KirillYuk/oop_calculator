@@ -11,12 +11,25 @@ class CalculatorWindow:
         self.window.title('Calculator')
         self.window.resizable(False, False)
 
+        self.expression_value = tk.StringVar()
         self.display_value = tk.StringVar()
 
         self.create_display()
         self.create_buttons()
 
     def create_display(self):
+        expression = tk.Label(
+            self.window,
+            textvariable=self.expression_value,
+            anchor='e',
+            font=('Arial', 12),
+            width=20,
+        )
+
+        expression.grid(
+            row=0, column=0, columnspan=4, padx=10, pady=(10, 0), sticky='e'
+        )
+
         display = tk.Entry(
             self.window,
             textvariable=self.display_value,
@@ -26,7 +39,7 @@ class CalculatorWindow:
             state='readonly',
         )
 
-        display.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
+        display.grid(row=1, column=0, columnspan=4, padx=10, pady=10)
 
     def create_buttons(self):
         buttons = [
@@ -66,7 +79,7 @@ class CalculatorWindow:
                 self.window, text=text, width=5, height=2, command=command
             )
 
-            button.grid(row=row, column=column, padx=3, pady=3)
+            button.grid(row=row + 1, column=column, padx=3, pady=3)
 
     def handle_digit(self, digit):
         try:
@@ -84,6 +97,7 @@ class CalculatorWindow:
 
     def handle_clear(self):
         self.calculator.clear()
+        self.expression_value.set('')
         self.update_display()
 
     def handle_backspace(self):
@@ -93,10 +107,18 @@ class CalculatorWindow:
     def handle_operation(self, operation):
         try:
             if operation == '=':
+                second_value = self.calculator.get_display_value()
                 result = self.calculator.calculate_current()
+
+                expression = self.expression_value.get()
+                self.expression_value.set(f'{expression} {second_value}')
+
                 self.display_value.set(result)
             else:
+                first_value = self.calculator.get_display_value()
                 self.calculator.set_operation(operation)
+                self.expression_value.set(f'{first_value} {operation}')
+
                 self.update_display()
 
         except ValueError as error:
