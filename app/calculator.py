@@ -94,7 +94,11 @@ class Calculator:
 
     def calculate_current(self):
         if self.previous_value is None:
-            raise ValueError('No operation has been selected')
+            if self.current_input == '':
+                raise ValueError('Enter a number first')
+
+            self.just_calculated = True
+            return self.current_input
 
         if self.current_input == '':
             raise ValueError('Enter the second number')

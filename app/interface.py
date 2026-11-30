@@ -126,14 +126,20 @@ class CalculatorWindow:
     def handle_operation(self, operation):
         try:
             if operation == '=':
+                has_operation = self.calculator.current_operation is not None
+
                 second_value = self.calculator.get_display_value()
                 result = self.calculator.calculate_current()
 
-                expression = self.expression_value.get()
-                self.expression_value.set(f'{expression} {second_value}')
+                if has_operation:
+                    expression = self.expression_value.get()
+                    self.expression_value.set(f'{expression} {second_value}')
+                else:
+                    self.expression_value.set(result)
 
                 self.display_value.set(result)
                 self.result_show = True
+
             else:
                 first_value = self.calculator.get_display_value()
                 self.calculator.set_operation(operation)
