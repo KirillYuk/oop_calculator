@@ -33,16 +33,21 @@ class CalculatorWindow:
             ('7', 1, 0),
             ('8', 1, 1),
             ('9', 1, 2),
+            ('/', 1, 3),
             ('4', 2, 0),
             ('5', 2, 1),
             ('6', 2, 2),
+            ('*', 2, 3),
             ('1', 3, 0),
             ('2', 3, 1),
             ('3', 3, 2),
+            ('-', 3, 3),
             ('0', 4, 0),
             ('.', 4, 1),
             ('C', 4, 2),
-            ('<Back', 4, 3),
+            ('+', 4, 3),
+            ('<Back', 5, 0),
+            ('=', 5, 1),
         ]
 
         for text, row, column in buttons:
@@ -52,8 +57,10 @@ class CalculatorWindow:
                 command = self.handle_decimal_point
             elif text == 'C':
                 command = self.handle_clear
-            else:
+            elif text == '<Back':
                 command = self.handle_backspace
+            else:
+                command = lambda operation=text: self.handle_operation(operation)
 
             button = tk.Button(
                 self.window, text=text, width=5, height=2, command=command
@@ -82,6 +89,18 @@ class CalculatorWindow:
     def handle_backspace(self):
         self.calculator.delete_last_symbol()
         self.update_display()
+
+    def handle_operation(self, operation):
+        try:
+            if operation == '=':
+                result = self.calculator.calculate_current()
+                self.display_value.set(result)
+            else:
+                self.calculator.set_operation(operation)
+                self.update_display()
+
+        except ValueError as error:
+            self.show_error(error)
 
     def update_display(self):
         value = self.calculator.get_display_value()
