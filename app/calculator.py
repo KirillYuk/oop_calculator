@@ -70,7 +70,8 @@ class Calculator:
 
     def _from_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
-            return str(value)
+            return str(int(value)) if float(value).is_integer() else str(value)
+
         if not float(value).is_integer():
             raise ValueError('Fractional results are not supported in this mode')
         return self.number_system_converter.from_decimal(int(value), self.current_base)
