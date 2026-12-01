@@ -82,10 +82,11 @@ class CalculatorWindow:
             self.window,
             textvariable=self.expression_value,
             anchor='e',
-            font=('Arial', 12),
+            font=('Arial', 16),
             relief='solid',
             borderwidth=1,
             padx=5,
+            height=1,
         )
 
         expression.grid(
@@ -183,7 +184,7 @@ class CalculatorWindow:
                 text=text,
                 width=5,
                 height=2,
-                font=('Arial', 11),
+                font=('Arial', 16),
                 command=command,
             )
 
