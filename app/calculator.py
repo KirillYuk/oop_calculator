@@ -99,11 +99,18 @@ class Calculator:
 
     def _from_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
-            return str(int(value)) if float(value).is_integer() else str(value)
+            formatted_value = (
+                str(int(value)) if float(value).is_integer() else str(value)
+            )
+        else:
+            if not float(value).is_integer():
+                raise ValueError('Fractional results are not supported in this mode')
+            formatted_value = self.number_system_converter.from_decimal(
+                int(value), self.current_base
+            )
 
-        if not float(value).is_integer():
-            raise ValueError('Fractional results are not supported in this mode')
-        return self.number_system_converter.from_decimal(int(value), self.current_base)
+        self._check_input_length(formatted_value)
+        return formatted_value
 
     def set_operation(self, operation):
         if self.current_input == '':
@@ -112,6 +119,7 @@ class Calculator:
         self.previous_value = self._to_decimal(self.current_input)
         self.current_operation = operation
         self.current_input = ''
+        self.just_calculated = False
 
     def calculate_current(self):
         if self.previous_value is None:
@@ -125,7 +133,8 @@ class Calculator:
                     first_number, self.last_operand, self.last_operation
                 )
 
-                self.current_input = self._from_decimal(result)
+                formatted_result = self._from_decimal(result)
+                self.current_input = formatted_result
                 self.just_calculated = True
 
                 return self.current_input
@@ -142,10 +151,11 @@ class Calculator:
             self.previous_value, second_number, self.current_operation
         )
 
+        formatted_result = self._from_decimal(result)
+
         self.last_operation = self.current_operation
         self.last_operand = second_number
-
-        self.current_input = self._from_decimal(result)
+        self.current_input = formatted_result
         self.previous_value = None
         self.current_operation = None
         self.just_calculated = True
