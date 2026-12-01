@@ -72,7 +72,9 @@ class CalculatorWindow:
             ('C', 4, 2),
             ('+', 4, 3),
             ('<Back', 5, 0),
-            ('=', 5, 1),
+            ('+/-', 5, 1),
+            ('1/x', 5, 2),
+            ('=', 5, 3),
         ]
 
         for text, row, column in buttons:
@@ -84,6 +86,10 @@ class CalculatorWindow:
                 command = self.handle_clear
             elif text == '<Back':
                 command = self.handle_backspace
+            elif text == '+/-':
+                command = self.handle_change_sign
+            elif text == '1/x':
+                command = self.handle_reciprocal
             else:
                 command = lambda operation=text: self.handle_operation(operation)
 
@@ -123,6 +129,20 @@ class CalculatorWindow:
         self.calculator.delete_last_symbol()
         self.update_display()
 
+    def handle_change_sign(self):
+        try:
+            self.calculator.change_sign_current()
+            self.update_display()
+        except ValueError as error:
+            self.show_error(error)
+
+    def handle_reciprocal(self):
+        try:
+            self.calculator.reciprocal_current()
+            self.update_display()
+        except ValueError as error:
+            self.show_error(error)
+
     def handle_operation(self, operation):
         try:
             if operation == '=':
@@ -136,13 +156,11 @@ class CalculatorWindow:
 
                 if is_repeat:
                     first_value = self.calculator.get_display_value()
-                    last_operation_data = (
-                        self.calculator.get_last_operation_display()
-                    )
-                    
+                    last_operation_data = self.calculator.get_last_operation_display()
+
                     if last_operation_data is None:
                         raise ValueError('No previous operation')
-                    
+
                     last_operation, last_operand = last_operation_data
 
                     result = self.calculator.calculate_current()
