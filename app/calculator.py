@@ -8,6 +8,9 @@ class Calculator:
         self.previous_value = None
         self.current_operation = None
         self.just_calculated = False
+        
+        self.last_operation = None
+        self.last_operand = None
 
         self.number_system_converter = NumberSystemConverter()
         self.arithmetic_operations = ArithmeticOperations()
@@ -51,6 +54,8 @@ class Calculator:
         self.previous_value = None
         self.current_operation = None
         self.just_calculated = False
+        self.last_operation = None
+        self.last_operand = None
 
     def get_display_value(self):
         return self.current_input
@@ -70,6 +75,12 @@ class Calculator:
 
     def get_number_system(self):
         return self.current_base
+    
+    def get_last_operation_display(self):
+        if self.last_operation is None:
+            return None
+        
+        return (self.last_operation, self._from_decimal(self.last_operand))
 
     def _to_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
@@ -97,9 +108,20 @@ class Calculator:
             if self.current_input == '':
                 raise ValueError('Enter a number first')
 
+            if self.just_calculated and self.last_operation is not None:
+                first_number = self._to_decimal(self.current_input)
+                
+                result = self.calculate(first_number, self.last_operand, self.last_operation)
+                
+                self.current_input = self._from_decimal(result)
+                self.just_calculated = True
+            
+                return self.current_input
+        
             self.just_calculated = True
             return self.current_input
-
+    
+    
         if self.current_input == '':
             raise ValueError('Enter the second number')
 
@@ -108,6 +130,9 @@ class Calculator:
         result = self.calculate(
             self.previous_value, second_number, self.current_operation
         )
+        
+        self.last_operation = self.current_operation
+        self.last_operand = second_number
 
         self.current_input = self._from_decimal(result)
         self.previous_value = None

@@ -128,14 +128,39 @@ class CalculatorWindow:
             if operation == '=':
                 has_operation = self.calculator.current_operation is not None
 
-                second_value = self.calculator.get_display_value()
-                result = self.calculator.calculate_current()
+                is_repeat = (
+                    not has_operation
+                    and self.result_show
+                    and self.calculator.last_operation is not None
+                )
 
-                if has_operation:
-                    expression = self.expression_value.get()
-                    self.expression_value.set(f'{expression} {second_value}')
+                if is_repeat:
+                    first_value = self.calculator.get_display_value()
+                    last_operation_data = (
+                        self.calculator.get_last_operation_display()
+                    )
+                    
+                    if last_operation_data is None:
+                        raise ValueError('No previous operation')
+                    
+                    last_operation, last_operand = last_operation_data
+
+                    result = self.calculator.calculate_current()
+
+                    self.expression_value.set(
+                        f'{first_value} {last_operation} {last_operand}'
+                    )
+
                 else:
-                    self.expression_value.set(result)
+                    second_value = self.calculator.get_display_value()
+                    result = self.calculator.calculate_current()
+
+                    expression = self.expression_value.get()
+
+                    if has_operation:
+                        self.expression_value.set(f'{expression} {second_value}')
+                    else:
+                        self.expression_value.set(result)
 
                 self.display_value.set(result)
                 self.result_show = True
