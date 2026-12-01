@@ -20,21 +20,39 @@ class CalculatorWindow:
         self.hex_buttons = []
         self.numeric_buttons = {}
         self.decimal_point_button = None
+        
+        for column in range(5):
+            self.window.grid_columnconfigure(column, weight=1)
 
         self.create_number_system_buttons()
         self.create_display()
         self.create_buttons()
-        self.create_hex_buttons()
         self.update_input_buttons()
 
     def create_number_system_buttons(self):
+        title = tk.Label(
+            self.window,
+            text='Calculator',
+            anchor='w',
+            font=('Arial', 14)
+        )
+        
+        title.grid(
+            row=0,
+            column=0,
+            columnspan=2,
+            padx=5,
+            pady=3,
+            sticky='w',
+        )
+        
         modes = [
             ('DEC', NumberSystemConverter.DECIMAL),
             ('BIN', NumberSystemConverter.BINARY),
             ('HEX', NumberSystemConverter.HEXADECIMAL),
         ]
 
-        for column, (name, base) in enumerate(modes):
+        for column, (name, base) in enumerate(modes, start=2):
             button = tk.Button(
                 self.window,
                 text=name,
@@ -44,7 +62,7 @@ class CalculatorWindow:
                 ),
             )
 
-            button.grid(row=0, column=column, padx=3, pady=3)
+            button.grid(row=0, column=column, padx=3, pady=3, sticky='e')
 
     def handle_number_system(self, base):
         try:
@@ -64,11 +82,13 @@ class CalculatorWindow:
             textvariable=self.expression_value,
             anchor='e',
             font=('Arial', 12),
-            width=20,
+            relief='solid',
+            borderwidth=1,
+            padx=5,
         )
 
         expression.grid(
-            row=1, column=0, columnspan=4, padx=10, pady=(10, 0), sticky='e'
+            row=1, column=0, columnspan=5, padx=5, pady=(5, 0), sticky='nsew'
         )
 
         display = tk.Entry(
@@ -76,11 +96,12 @@ class CalculatorWindow:
             textvariable=self.display_value,
             justify='right',
             font=('Arial', 20),
-            width=15,
             state='readonly',
+            relief='solid',
+            borderwidth=1
         )
 
-        display.grid(row=2, column=0, columnspan=4, padx=10, pady=10)
+        display.grid(row=2, column=0, columnspan=5, padx=5, pady=5, sticky='nsew')
 
     def start_new_input_if_needed(self):
         if self.result_show:
@@ -94,73 +115,71 @@ class CalculatorWindow:
 
     def create_buttons(self):
         buttons = [
-            ('7', 1, 0),
-            ('8', 1, 1),
-            ('9', 1, 2),
-            ('/', 1, 3),
-            ('4', 2, 0),
-            ('5', 2, 1),
-            ('6', 2, 2),
-            ('*', 2, 3),
-            ('1', 3, 0),
-            ('2', 3, 1),
-            ('3', 3, 2),
-            ('-', 3, 3),
-            ('0', 4, 0),
-            ('.', 4, 1),
-            ('C', 4, 2),
-            ('+', 4, 3),
-            ('<Back', 5, 0),
-            ('+/-', 5, 1),
-            ('1/x', 5, 2),
-            ('=', 5, 3),
+            ('C', 1, 0, 'clear'),
+            ('<-', 1, 1, 'backspace'),
+            ('1/x', 1, 2, 'reciprocal'),
+            ('/', 1, 3, 'operation'),
+            ('A', 1, 4, 'hex_digit'),
+            ('7', 2, 0, 'digit'),
+            ('8', 2, 1, 'digit'),
+            ('9', 2, 2, 'digit'),
+            ('*', 2, 3, 'operation'),
+            ('B', 2, 4, 'hex_digit'),
+            ('4', 3, 0, 'digit'),
+            ('5', 3, 1, 'digit'),
+            ('6', 3, 2, 'digit'),
+            ('-', 3, 3, 'operation'),
+            ('C', 3, 4, 'hex_digit'),
+            ('1', 4, 0, 'digit'),
+            ('2', 4, 1, 'digit'),
+            ('3', 4, 2, 'digit'),
+            ('+', 4, 3, 'operation'),
+            ('D', 4, 4, 'hex_digit'),
+            ('0', 5, 0, 'digit'),
+            ('.', 5, 1, 'decimal_point'),
+            ('+/-', 5, 2, 'change_sign'),
+            ('E', 5, 4, 'hex_digit'),
+            ('=', 6, 0, 'operation'),
+            ('F', 6, 4, 'hex_digit'),
         ]
 
-        for text, row, column in buttons:
-            if text.isdigit():
-                command = lambda digit=text: self.handle_digit(digit)
-            elif text == '.':
+        for text, row, column, button_type in buttons:
+            if button_type == 'digit':
+                command = lambda value=text: self.handle_digit(value)
+            elif button_type == 'decimal_point':
                 command = self.handle_decimal_point
-            elif text == 'C':
+            elif button_type == 'clear':
                 command = self.handle_clear
-            elif text == '<Back':
+            elif button_type == 'backspace':
                 command = self.handle_backspace
-            elif text == '+/-':
+            elif button_type == 'change_sign':
                 command = self.handle_change_sign
-            elif text == '1/x':
+            elif button_type == 'reciprocal':
                 command = self.handle_reciprocal
+            elif button_type == 'hex_digit':
+                command = lambda value=text: self.handle_hex_digit(value)
             else:
-                command = lambda operation=text: self.handle_operation(operation)
-
+                command = lambda value=text: self.handle_operation(value)
             button = tk.Button(
-                self.window, text=text, width=5, height=2, command=command
-            )
-
-            if text.isdigit():
-                self.numeric_buttons[text] = button
-
-            if text == '.':
-                self.decimal_point_button = button
-
-            button.grid(row=row + 2, column=column, padx=3, pady=3)
-
-    def create_hex_buttons(self):
-        hex_frame = tk.Frame(self.window)
-        hex_frame.grid(row=8, column=0, columnspan=4, padx=3, pady=3)
-
-        for index, digit in enumerate('ABCDEF'):
-            button = tk.Button(
-                hex_frame,
-                text=digit,
+                self.window,
+                text=text,
                 width=5,
                 height=2,
-                state='disabled',
-                command=lambda value=digit: self.handle_hex_digit(value),
+                font=('Arial', 11),
+                command=command,
             )
 
-            button.grid(row=index // 4, column=index % 4, padx=3, pady=3)
+            if button_type == 'digit':
+                self.numeric_buttons[text] = button
 
-            self.hex_buttons.append(button)
+            elif button_type == 'decimal_point':
+                self.decimal_point_button = button
+                
+            elif button_type == 'hex_digit':
+                button.config(state='disabled')
+                self.hex_buttons.append(button)
+
+            button.grid(row=row + 2, column=column, padx=3, pady=3)
 
     def handle_digit(self, digit):
         try:
@@ -187,22 +206,22 @@ class CalculatorWindow:
 
     def update_input_buttons(self):
         current_base = self.calculator.get_number_system()
-        
+
         for digit, button in self.numeric_buttons.items():
             if current_base == NumberSystemConverter.BINARY:
                 is_available = digit in ('0', '1')
-            else: 
+            else:
                 is_available = True
-                
+
             state = 'normal' if is_available else 'disabled'
             button.config(state=state)
-            
+
         if self.decimal_point_button is not None:
             if current_base == NumberSystemConverter.DECIMAL:
                 self.decimal_point_button.config(state='normal')
             else:
                 self.decimal_point_button.config(state='disabled')
-    
+
     def handle_decimal_point(self):
         try:
             self.start_new_input_if_needed()
