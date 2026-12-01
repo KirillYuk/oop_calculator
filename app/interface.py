@@ -17,9 +17,12 @@ class CalculatorWindow:
 
         self.result_show = False
 
+        self.hex_buttons = []
+
         self.create_number_system_buttons()
         self.create_display()
         self.create_buttons()
+        self.create_hex_buttons()
 
     def create_number_system_buttons(self):
         modes = [
@@ -45,7 +48,9 @@ class CalculatorWindow:
             self.calculator.set_number_system(base)
             self.expression_value.set('')
             self.result_show = False
+            self.update_hex_buttons()
             self.update_display()
+
         except ValueError as error:
             self.show_error(error)
 
@@ -129,6 +134,24 @@ class CalculatorWindow:
 
             button.grid(row=row + 2, column=column, padx=3, pady=3)
 
+    def create_hex_buttons(self):
+        hex_frame = tk.Frame(self.window)
+        hex_frame.grid(row=8, column=0, columnspan=4, padx=3, pady=3)
+
+        for index, digit in enumerate('ABCDEF'):
+            button = tk.Button(
+                hex_frame,
+                text=digit,
+                width=5,
+                height=2,
+                state='disabled',
+                command=lambda value=digit: self.handle_hex_digit(value),
+            )
+
+            button.grid(row=index // 4, column=index % 4, padx=3, pady=3)
+
+            self.hex_buttons.append(button)
+
     def handle_digit(self, digit):
         try:
             self.start_new_input_if_needed()
@@ -138,6 +161,19 @@ class CalculatorWindow:
 
         except ValueError as error:
             self.show_error(error)
+
+    def handle_hex_digit(self, digit):
+        self.handle_digit(digit)
+
+    def update_hex_buttons(self):
+        is_hex_mode = (
+            self.calculator.get_number_system() == NumberSystemConverter.HEXADECIMAL
+        )
+
+        state = 'normal' if is_hex_mode else 'disabled'
+
+        for button in self.hex_buttons:
+            button.config(state=state)
 
     def handle_decimal_point(self):
         try:
