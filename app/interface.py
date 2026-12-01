@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from app.calculator import Calculator
+from app.number_system import NumberSystemConverter
 
 
 class CalculatorWindow:
@@ -16,8 +17,37 @@ class CalculatorWindow:
 
         self.result_show = False
 
+        self.create_number_system_buttons()
         self.create_display()
         self.create_buttons()
+
+    def create_number_system_buttons(self):
+        modes = [
+            ('DEC', NumberSystemConverter.DECIMAL),
+            ('BIN', NumberSystemConverter.BINARY),
+            ('HEX', NumberSystemConverter.HEXADECIMAL),
+        ]
+
+        for column, (name, base) in enumerate(modes):
+            button = tk.Button(
+                self.window,
+                text=name,
+                width=5,
+                command=lambda selected_base=base: self.handle_number_system(
+                    selected_base
+                ),
+            )
+
+            button.grid(row=0, column=column, padx=3, pady=3)
+
+    def handle_number_system(self, base):
+        try:
+            self.calculator.set_number_system(base)
+            self.expression_value.set('')
+            self.result_show = False
+            self.update_display()
+        except ValueError as error:
+            self.show_error(error)
 
     def create_display(self):
         expression = tk.Label(
@@ -29,7 +59,7 @@ class CalculatorWindow:
         )
 
         expression.grid(
-            row=0, column=0, columnspan=4, padx=10, pady=(10, 0), sticky='e'
+            row=1, column=0, columnspan=4, padx=10, pady=(10, 0), sticky='e'
         )
 
         display = tk.Entry(
@@ -41,7 +71,7 @@ class CalculatorWindow:
             state='readonly',
         )
 
-        display.grid(row=1, column=0, columnspan=4, padx=10, pady=10)
+        display.grid(row=2, column=0, columnspan=4, padx=10, pady=10)
 
     def start_new_input_if_needed(self):
         if self.result_show:
@@ -97,7 +127,7 @@ class CalculatorWindow:
                 self.window, text=text, width=5, height=2, command=command
             )
 
-            button.grid(row=row + 1, column=column, padx=3, pady=3)
+            button.grid(row=row + 2, column=column, padx=3, pady=3)
 
     def handle_digit(self, digit):
         try:
