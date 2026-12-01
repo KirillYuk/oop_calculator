@@ -1,3 +1,5 @@
+import math
+
 from app.number_system import NumberSystemConverter
 from app.operations import ArithmeticOperations
 
@@ -99,9 +101,13 @@ class Calculator:
 
     def _from_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
-            formatted_value = (
-                str(int(value)) if float(value).is_integer() else str(value)
-            )
+            value = float(value)
+            nearest_integer = round(value)
+
+            if math.isclose(value, nearest_integer, rel_tol=2e-15):
+                value = float(nearest_integer)
+
+            return format(value, '.15g')
         else:
             if not float(value).is_integer():
                 raise ValueError('Fractional results are not supported in this mode')
