@@ -14,6 +14,7 @@ class CalculatorWindow:
 
         self.expression_value = tk.StringVar()
         self.display_value = tk.StringVar()
+        self.error_value = tk.StringVar()
 
         self.result_show = False
 
@@ -103,6 +104,23 @@ class CalculatorWindow:
 
         display.grid(row=2, column=0, columnspan=5, padx=5, pady=5, sticky='nsew')
 
+        error = tk.Label(
+            self.window,
+            textvariable=self.error_value,
+            anchor='w',
+            font=('Arial', 10),
+            fg='red',
+            height=1,
+        )
+
+        error.grid(
+            row=3,
+            column=0,
+            columnspan=5,
+            padx=5,
+            sticky='ew',
+        )
+
     def start_new_input_if_needed(self):
         if self.result_show:
             expression = self.expression_value.get()
@@ -179,7 +197,7 @@ class CalculatorWindow:
                 button.config(state='disabled')
                 self.hex_buttons.append(button)
 
-            button.grid(row=row + 2, column=column, padx=3, pady=3)
+            button.grid(row=row + 3, column=column, padx=3, pady=3)
 
     def handle_digit(self, digit):
         try:
@@ -311,9 +329,10 @@ class CalculatorWindow:
     def update_display(self):
         value = self.calculator.get_display_value()
         self.display_value.set(value)
+        self.error_value.set('')
 
     def show_error(self, error):
-        self.display_value.set(str(error))
+        self.error_value.set(str(error))
 
     def run(self):
         self.window.mainloop()
