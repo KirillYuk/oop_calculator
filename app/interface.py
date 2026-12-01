@@ -18,11 +18,14 @@ class CalculatorWindow:
         self.result_show = False
 
         self.hex_buttons = []
+        self.numeric_buttons = {}
+        self.decimal_point_button = None
 
         self.create_number_system_buttons()
         self.create_display()
         self.create_buttons()
         self.create_hex_buttons()
+        self.update_input_buttons()
 
     def create_number_system_buttons(self):
         modes = [
@@ -49,6 +52,7 @@ class CalculatorWindow:
             self.expression_value.set('')
             self.result_show = False
             self.update_hex_buttons()
+            self.update_input_buttons()
             self.update_display()
 
         except ValueError as error:
@@ -132,6 +136,12 @@ class CalculatorWindow:
                 self.window, text=text, width=5, height=2, command=command
             )
 
+            if text.isdigit():
+                self.numeric_buttons[text] = button
+
+            if text == '.':
+                self.decimal_point_button = button
+
             button.grid(row=row + 2, column=column, padx=3, pady=3)
 
     def create_hex_buttons(self):
@@ -175,6 +185,24 @@ class CalculatorWindow:
         for button in self.hex_buttons:
             button.config(state=state)
 
+    def update_input_buttons(self):
+        current_base = self.calculator.get_number_system()
+        
+        for digit, button in self.numeric_buttons.items():
+            if current_base == NumberSystemConverter.BINARY:
+                is_available = digit in ('0', '1')
+            else: 
+                is_available = True
+                
+            state = 'normal' if is_available else 'disabled'
+            button.config(state=state)
+            
+        if self.decimal_point_button is not None:
+            if current_base == NumberSystemConverter.DECIMAL:
+                self.decimal_point_button.config(state='normal')
+            else:
+                self.decimal_point_button.config(state='disabled')
+    
     def handle_decimal_point(self):
         try:
             self.start_new_input_if_needed()
