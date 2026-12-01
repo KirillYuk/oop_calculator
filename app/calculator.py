@@ -42,8 +42,8 @@ class Calculator:
             raise ValueError('Decimal point is available only for decimal mode')
 
         if '.' not in self.current_input:
-            if self.current_input == '':
-                self.current_input = '0'
+            if self.current_input in ('', '-'):
+                self.current_input += '0'
             self.current_input += '.'
 
     def delete_last_symbol(self):
@@ -176,7 +176,8 @@ class Calculator:
 
     def change_sign_current(self):
         if self.current_input == '':
-            raise ValueError('Enter a number first')
+            self.current_input = '-'
+            return
 
         if self.current_input.startswith('-'):
             self.current_input = self.current_input[1:]
