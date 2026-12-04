@@ -21,7 +21,7 @@ class CalculatorWindow:
         self.hex_buttons = []
         self.numeric_buttons = {}
         self.decimal_point_button = None
-        
+
         for column in range(5):
             self.window.grid_columnconfigure(column, weight=1)
 
@@ -31,13 +31,8 @@ class CalculatorWindow:
         self.update_input_buttons()
 
     def create_number_system_buttons(self):
-        title = tk.Label(
-            self.window,
-            text='Calculator',
-            anchor='w',
-            font=('Arial', 14)
-        )
-        
+        title = tk.Label(self.window, text='Calculator', anchor='w', font=('Arial', 14))
+
         title.grid(
             row=0,
             column=0,
@@ -46,7 +41,7 @@ class CalculatorWindow:
             pady=3,
             sticky='w',
         )
-        
+
         modes = [
             ('DEC', NumberSystemConverter.DECIMAL),
             ('BIN', NumberSystemConverter.BINARY),
@@ -64,18 +59,6 @@ class CalculatorWindow:
             )
 
             button.grid(row=0, column=column, padx=3, pady=3, sticky='e')
-
-    def handle_number_system(self, base):
-        try:
-            self.calculator.set_number_system(base)
-            self.expression_value.set('')
-            self.result_show = False
-            self.update_hex_buttons()
-            self.update_input_buttons()
-            self.update_display()
-
-        except ValueError as error:
-            self.show_error(error)
 
     def create_display(self):
         expression = tk.Label(
@@ -100,7 +83,7 @@ class CalculatorWindow:
             font=('Arial', 20),
             state='readonly',
             relief='solid',
-            borderwidth=1
+            borderwidth=1,
         )
 
         display.grid(row=2, column=0, columnspan=5, padx=5, pady=5, sticky='nsew')
@@ -121,16 +104,6 @@ class CalculatorWindow:
             padx=5,
             sticky='ew',
         )
-
-    def start_new_input_if_needed(self):
-        if self.result_show:
-            expression = self.expression_value.get()
-            result = self.display_value.get()
-
-            self.expression_value.set(f'{expression} = {result}')
-
-            self.calculator.clear()
-            self.result_show = False
 
     def create_buttons(self):
         buttons = [
@@ -193,12 +166,24 @@ class CalculatorWindow:
 
             elif button_type == 'decimal_point':
                 self.decimal_point_button = button
-                
+
             elif button_type == 'hex_digit':
                 button.config(state='disabled')
                 self.hex_buttons.append(button)
 
             button.grid(row=row + 3, column=column, padx=3, pady=3)
+
+    def handle_number_system(self, base):
+        try:
+            self.calculator.set_number_system(base)
+            self.expression_value.set('')
+            self.result_show = False
+            self.update_hex_buttons()
+            self.update_input_buttons()
+            self.update_display()
+
+        except ValueError as error:
+            self.show_error(error)
 
     def handle_digit(self, digit):
         try:
@@ -212,34 +197,6 @@ class CalculatorWindow:
 
     def handle_hex_digit(self, digit):
         self.handle_digit(digit)
-
-    def update_hex_buttons(self):
-        is_hex_mode = (
-            self.calculator.get_number_system() == NumberSystemConverter.HEXADECIMAL
-        )
-
-        state = 'normal' if is_hex_mode else 'disabled'
-
-        for button in self.hex_buttons:
-            button.config(state=state)
-
-    def update_input_buttons(self):
-        current_base = self.calculator.get_number_system()
-
-        for digit, button in self.numeric_buttons.items():
-            if current_base == NumberSystemConverter.BINARY:
-                is_available = digit in ('0', '1')
-            else:
-                is_available = True
-
-            state = 'normal' if is_available else 'disabled'
-            button.config(state=state)
-
-        if self.decimal_point_button is not None:
-            if current_base == NumberSystemConverter.DECIMAL:
-                self.decimal_point_button.config(state='normal')
-            else:
-                self.decimal_point_button.config(state='disabled')
 
     def handle_decimal_point(self):
         try:
@@ -326,6 +283,44 @@ class CalculatorWindow:
 
         except ValueError as error:
             self.show_error(error)
+
+    def update_hex_buttons(self):
+        is_hex_mode = (
+            self.calculator.get_number_system() == NumberSystemConverter.HEXADECIMAL
+        )
+
+        state = 'normal' if is_hex_mode else 'disabled'
+
+        for button in self.hex_buttons:
+            button.config(state=state)
+
+    def update_input_buttons(self):
+        current_base = self.calculator.get_number_system()
+
+        for digit, button in self.numeric_buttons.items():
+            if current_base == NumberSystemConverter.BINARY:
+                is_available = digit in ('0', '1')
+            else:
+                is_available = True
+
+            state = 'normal' if is_available else 'disabled'
+            button.config(state=state)
+
+        if self.decimal_point_button is not None:
+            if current_base == NumberSystemConverter.DECIMAL:
+                self.decimal_point_button.config(state='normal')
+            else:
+                self.decimal_point_button.config(state='disabled')
+
+    def start_new_input_if_needed(self):
+        if self.result_show:
+            expression = self.expression_value.get()
+            result = self.display_value.get()
+
+            self.expression_value.set(f'{expression} = {result}')
+
+            self.calculator.clear()
+            self.result_show = False
 
     def update_display(self):
         value = self.calculator.get_display_value()
