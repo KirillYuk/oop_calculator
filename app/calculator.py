@@ -196,6 +196,10 @@ class Calculator:
     def _from_decimal(self, value):
         if self.current_base == NumberSystemConverter.DECIMAL:
             value = float(value)
+
+            if not math.isfinite(value):
+                raise ValueError('Number is too large')
+
             nearest_integer = round(value)
 
             if math.isclose(value, nearest_integer, rel_tol=2e-15):
